@@ -25,52 +25,53 @@ def solve(data):
         grid = bytearray(b"".join(parts))
         s = grid.find(83)  # 'S'
         e = grid.find(69)  # 'E'
-        # Level-by-level BFS; visited cells are overwritten with '#'.
+        # Level-by-level BFS on one queue list with a level boundary index;
+        # visited cells are overwritten with '#', so no separate visited set.
         grid[s] = 35
-        frontier = [s]
+        queue = [s]
+        qap = queue.append
+        head = 0
         dist = 0
         ans = -1
-        while frontier:
+        g = grid
+        while head < len(queue):
             dist += 1
-            nxt = []
-            nap = nxt.append
-            for p in frontier:
+            level_end = len(queue)
+            while head < level_end:
+                p = queue[head]
+                head += 1
                 q = p - w
-                if grid[q] != 35:
+                if g[q] != 35:
                     if q == e:
                         ans = dist
-                        frontier = None
+                        head = len(queue)
                         break
-                    grid[q] = 35
-                    nap(q)
+                    g[q] = 35
+                    qap(q)
                 q = p + w
-                if grid[q] != 35:
+                if g[q] != 35:
                     if q == e:
                         ans = dist
-                        frontier = None
+                        head = len(queue)
                         break
-                    grid[q] = 35
-                    nap(q)
+                    g[q] = 35
+                    qap(q)
                 q = p - 1
-                if grid[q] != 35:
+                if g[q] != 35:
                     if q == e:
                         ans = dist
-                        frontier = None
+                        head = len(queue)
                         break
-                    grid[q] = 35
-                    nap(q)
+                    g[q] = 35
+                    qap(q)
                 q = p + 1
-                if grid[q] != 35:
+                if g[q] != 35:
                     if q == e:
                         ans = dist
-                        frontier = None
+                        head = len(queue)
                         break
-                    grid[q] = 35
-                    nap(q)
-            else:
-                frontier = nxt
-                continue
-            break
+                    g[q] = 35
+                    qap(q)
         out.append(str(ans))
     return ("\n".join(out) + "\n").encode()
 
